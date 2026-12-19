@@ -2,7 +2,7 @@
 
 > Combined Myanmar traditional astrology — Nakshatra (နက္ခတ်) · Mahabote (မဟာဘုတ်) · Kasit (ကသစ်) · Graha Riding (ဂြိုဟ်စီး) · Bhumma (ဘုမ္မိ) · AI Reading
 
-**Live app:** [https://pyi-soe-ltd.github.io/Myanmar-BayDin/](https://pyi-soe-ltd.github.io/Myanmar-BayDin/)
+**Live app:** [https://baydin.pyisoe.com/](https://baydin.pyisoe.com/)
 
 ---
 
@@ -16,7 +16,7 @@
 
 <video src="public/MM_BayDin.mp4" controls width="100%"></video>
 
-> 📥 [Download / Watch Demo Video](https://github.com/PYI-SOE-LTD/Myanmar-BayDin/raw/main/public/MM_BayDin.mp4)
+> 📥 [Download / Watch Demo Video](https://github.com/Admin-PSS/Myanmar-BayDin/raw/main/public/MM_BayDin.mp4)
 
 ---
 
@@ -48,7 +48,7 @@ npm run dev                 # http://localhost:5173/
 ### 1. Push to this repository
 
 ```bash
-git remote set-url origin https://github.com/PYI-SOE-LTD/Myanmar-BayDin.git
+git remote set-url origin https://github.com/Admin-PSS/Myanmar-BayDin.git
 git push origin main
 ```
 
@@ -81,7 +81,7 @@ Or: **Actions** → **Deploy to GitHub Pages** → **Run workflow**
 ## Reference
 
 All calculations follow traditional methodology documented in:
-- 📖 [Mahabote Astrology Reference](https://github.com/PYI-SOE-LTD/Myanmar-BayDin/blob/main/public/Mahabote_astrology_reference5.md) — 22-section complete Myanmar astrology reference
+- 📖 [Mahabote Astrology Reference](https://github.com/Admin-PSS/Myanmar-BayDin/blob/main/public/Mahabote_astrology_reference5.md) — 22-section complete Myanmar astrology reference
 - `graha_riding_guide.md` — Graha Riding full guide with +3 mod 7 formula
 
 Sources: Myanmar Wikipedia · SharingKnowledges · CompuBaydaThukhuma · MyKyawZaya Blog
