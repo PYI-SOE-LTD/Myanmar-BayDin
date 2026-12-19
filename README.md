@@ -27,7 +27,7 @@
 - 🗓️ **Kasit Mahabote (ကသစ်မဟာဘုတ်)** — Current year transit house · ✅ ကံကောင်း / ⚠️ သတိထားရန်
 - 🪐 **Graha Riding (ဂြိုဟ်စီးဂြိုဟ်နင်း)** — Full 7-house planet chart (မူလ + ကသစ်) with comparison & age-period ruler
 - ⏱ **Bhumma (ဘုမ္မိ)** — Three pressure levels (Small / Core / Great) with active-year highlighting
-- 🔮 **AI Reading** — Burmese-language diagnostic narrative combining all systems, powered by Azure AI Foundry
+- 🔮 **AI Reading** — Burmese-language diagnostic narrative combining all systems, powered by Google Gemini (bring your own API key)
 - 📅 Single date picker — auto-derives weekday, Myanmar year, afterNewYear, age
 - 📱 Responsive, works on mobile
 
@@ -38,7 +38,6 @@
 ```bash
 cd Myanmar-Astro
 npm install
-cp .env.example .env        # fill in your Azure AI Foundry keys
 npm run dev                 # http://localhost:5173/
 ```
 
@@ -57,17 +56,7 @@ git push origin main
 
 Go to repo → **Settings** → **Pages** → Source: **GitHub Actions**
 
-### 3. Add GitHub Secrets
-
-Go to **Settings** → **Secrets and variables** → **Actions**:
-
-| Secret | Value |
-|--------|-------|
-| `VITE_FOUNDRY_ENDPOINT` | `https://YOUR-RESOURCE.openai.azure.com` |
-| `VITE_FOUNDRY_KEY` | Your Azure AI Foundry API key |
-| `VITE_FOUNDRY_MODEL` | Deployment name e.g. `gpt-5.2` |
-
-### 4. Deploy
+### 3. Deploy
 
 Push to `main` — GitHub Actions builds and deploys automatically.
 Or: **Actions** → **Deploy to GitHub Pages** → **Run workflow**
@@ -85,7 +74,7 @@ Or: **Actions** → **Deploy to GitHub Pages** → **Run workflow**
 | **Bhumma** | Age + birth weekday | Active pressure timing |
 | **AI Reading** | All of the above | Burmese-language 6-section narrative |
 
-> The AI prompt is sent client-side to Azure AI Foundry at runtime. The key is injected at build time from GitHub Secrets. For a public app, consider proxying through a backend.
+> **AI key:** No API key is built into the app. Each user adds their own free Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) in the AI Reading card. The key is stored only in that browser (localStorage) and sent directly to Google. The model is picked automatically from the models the key can use.
 
 ---
 

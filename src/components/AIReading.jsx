@@ -1,11 +1,12 @@
 /**
  * AIReading.jsx — Combined Myanmar Astrology AI Reading
- * Calls Azure AI Foundry and renders a Burmese-language 5-section narrative.
+ * Calls Google Gemini (user's own API key) and renders a Burmese-language 5-section narrative.
  */
 
 import { useState, useRef } from 'react';
 import { buildMyanmarAIPrompt } from '../engine/prompt.js';
 import { C, F } from '../theme.js';
+import { geminiGenerate, saveGeminiKey, clearGeminiKey, useGeminiKey } from '../services/gemini.js';
 
 // Alias theme tokens used in this component
 const accent  = C.primary;
@@ -15,52 +16,82 @@ const card    = C.bgCard;
 const bodyF   = F.sans;
 const headF   = F.serif;
 
-// ─── Azure AI Foundry call ───────────────────────────────────────────────────
+// ─── Gemini call (user's own API key) ───────────────────────────────────────
 
-async function callAI(prompt, signal) {
-  const endpoint = import.meta.env.VITE_FOUNDRY_ENDPOINT?.replace(/\/$/, '');
-  const key      = import.meta.env.VITE_FOUNDRY_KEY;
-  const model    = import.meta.env.VITE_FOUNDRY_MODEL || 'gpt-4o';
-
-  if (!endpoint || !key) {
-    throw new Error('VITE_FOUNDRY_ENDPOINT နှင့် VITE_FOUNDRY_KEY ကို .env ဖိုင်တွင် သတ်မှတ်ပါ။');
-  }
-
-  const url = `${endpoint}/openai/deployments/${model}/chat/completions?api-version=2024-08-01-preview`;
-
-  const res = await fetch(url, {
-    method:  'POST',
+function callAI(prompt, signal) {
+  return geminiGenerate({
+    messages: [{ role: 'user', content: prompt }],
+    temperature: 0.75,
+    maxTokens: 16384,
     signal,
-    headers: { 'Content-Type': 'application/json', 'api-key': key },
-    body: JSON.stringify({
-      messages:    [{ role: 'user', content: prompt }],
-      temperature: 0.75,
-      max_completion_tokens: 4096,
-    }),
   });
+}
 
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ message: res.statusText }));
-    throw new Error(err?.error?.message || err?.message || `HTTP ${res.status}`);
+// ─── Gemini API key box ──────────────────────────────────────────────────────
+
+function GeminiKeyBox() {
+  const { key, model } = useGeminiKey();
+  const [editing, setEditing] = useState(false);
+  const [value,   setValue]   = useState('');
+  const [busy,    setBusy]    = useState(false);
+  const [error,   setError]   = useState('');
+
+  async function save(e) {
+    e.preventDefault();
+    setBusy(true); setError('');
+    try {
+      await saveGeminiKey(value);
+      setValue(''); setEditing(false);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
   }
 
-  const data = await res.json();
-  console.log('[AIReading] raw response:', JSON.stringify(data, null, 2));
+  const linkBtn = { background: 'none', border: 'none', color: accent, cursor: 'pointer', textDecoration: 'underline', padding: 0, fontFamily: bodyF, fontSize: '0.8rem' };
 
-  // Chat Completions format: choices[0].message.content (string or array)
-  const msg = data.choices?.[0]?.message?.content;
-  if (typeof msg === 'string' && msg.trim()) return msg;
-  if (Array.isArray(msg)) {
-    const joined = msg.map(p => p.text ?? p.value ?? '').join('').trim();
-    if (joined) return joined;
+  if (key && !editing) {
+    return (
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: muted, marginBottom: '0.8rem' }}>
+        <span>🔑 Gemini · {model.replace(/^models\//, '')}</span>
+        <button type="button" style={linkBtn} onClick={() => setEditing(true)}>ပြောင်းမည်</button>
+        <button type="button" style={linkBtn} onClick={clearGeminiKey}>ဖျက်မည်</button>
+      </div>
+    );
   }
 
-  // Responses API format (newer Azure models): output[0].content[0].text
-  const outputText = data.output?.[0]?.content?.[0]?.text;
-  if (outputText) return outputText;
-
-  // Last resort: stringify the full response for debugging
-  throw new Error(`[DEBUG] မမျှော်လင့်သော response ပုံစံ:\n${JSON.stringify(data).slice(0, 400)}`);
+  return (
+    <form onSubmit={save} style={{ background: C.bg, border: `1px solid ${accent}`, borderRadius: 10, padding: '0.9rem 1rem', marginBottom: '1rem' }}>
+      <div style={{ fontWeight: 700, color: accent, marginBottom: 4 }}>🔑 Gemini API Key ထည့်ပါ</div>
+      <p style={{ margin: '0 0 0.6rem', fontSize: '0.82rem', color: muted, lineHeight: 1.6 }}>
+        AI ဟောကိန်းအတွက် သင့်ကိုယ်ပိုင် Gemini API key လိုအပ်ပါသည်။ Key ကို ဤ browser တွင်သာ သိမ်းထားပြီး Google သို့သာ တိုက်ရိုက်ပို့ပါသည်။
+      </p>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <input
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="AIza..."
+          value={value}
+          onChange={e => setValue(e.target.value)}
+          disabled={busy}
+          style={{ flex: 1, minWidth: 0, padding: '0.6rem 0.8rem', borderRadius: 8, border: `1px solid ${C.border}`, fontFamily: bodyF, fontSize: '0.95rem' }}
+        />
+        <button
+          type="submit"
+          disabled={busy || !value.trim()}
+          style={{ border: 'none', borderRadius: 8, padding: '0.6rem 1.1rem', background: accent, color: '#fff', fontWeight: 600, fontFamily: bodyF, cursor: 'pointer', opacity: busy || !value.trim() ? 0.6 : 1 }}
+        >
+          {busy ? '...' : 'သိမ်းမည်'}
+        </button>
+      </div>
+      {error && <div style={{ color: '#c0392b', fontSize: '0.82rem', marginTop: 6 }}>⚠️ {error}</div>}
+      <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 8, fontSize: '0.82rem', color: accent }}>
+        Google AI Studio တွင် အခမဲ့ key ယူရန် ↗
+      </a>
+    </form>
+  );
 }
 
 // ─── Simple Markdown renderer (bold, headers, bullets) ───────────────────────
@@ -117,6 +148,7 @@ export default function AIReading({ input, nakResult, mahaboteResult, bhumma, bi
   const [loading,  setLoading]  = useState(false);
   const [error,    setError]    = useState(null);
   const abortRef = useRef(null);
+  const { key }  = useGeminiKey();
 
   async function handleGenerate() {
     if (loading) {
@@ -199,15 +231,20 @@ export default function AIReading({ input, nakResult, mahaboteResult, bhumma, bi
         </div>
       </div>
 
+      <GeminiKeyBox />
+
       {/* Generate Button */}
       <button
         onClick={handleGenerate}
+        disabled={!key && !loading}
         style={{
           ...btnBase,
           background: loading ? '#c0392b' : accent,
           color: '#fff',
           width: '100%',
           marginBottom: '1rem',
+          opacity: !key && !loading ? 0.5 : 1,
+          cursor: !key && !loading ? 'not-allowed' : 'pointer',
         }}
       >
         {loading ? '⏹ ရပ်တန့်မည်' : reading !== null ? '🔄 ထပ်မံဖတ်ရှုမည်' : '✨ AI ဟောကိန်း ဖတ်မည်'}
